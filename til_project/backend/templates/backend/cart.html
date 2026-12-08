@@ -1,0 +1,57 @@
+{% extends "backend/base.html" %}
+{% load static %}
+
+{% block title %}Cart | TIL Store{% endblock %}
+
+{% block content %}
+{% comment %} Loaded and changed through the cart API by cart.js. Checkout pays for every
+   game in one charge, in the account's preferred currency. {% endcomment %}
+<section class="cart-page" id="cart"
+         data-endpoint="{% url 'cart-item-list' %}"
+         data-checkout-endpoint="{% url 'cart-item-checkout' %}"
+         data-intent-endpoint="{% url 'cart-item-create-payment-intent' %}"
+         data-game-url-template="{% url 'game-detail' game_id=0 %}"
+         data-library-url="{% url 'library' %}"
+         data-stripe-key="{{ stripe_publishable_key }}">
+    <p class="eyebrow">MY CART</p>
+    <h1>Your cart</h1>
+
+    <noscript><p class="form-message form-message--error">This page needs JavaScript enabled.</p></noscript>
+
+    <div class="form-message" id="cart-message" role="alert" hidden></div>
+
+    <div aria-live="polite">
+        <p class="library-status" id="cart-status">Loading your cart…</p>
+        <div class="library-empty panel" id="cart-empty" hidden>
+            <h2>Your cart is empty</h2>
+            <p>Add games from the store, then buy them all at once.</p>
+            <a class="button" href="{% url 'store-front' %}">Browse the store</a>
+        </div>
+        <div class="cart-layout" id="cart-content" hidden>
+            <ul class="cart-list" id="cart-list"></ul>
+            <aside class="cart-summary panel" aria-labelledby="cart-summary-title">
+                <h2 id="cart-summary-title">Summary</h2>
+                <p class="cart-summary__row"><span id="cart-count"></span><span id="cart-total" data-price="0"></span></p>
+                <p class="cart-sale-note" id="cart-sale-note" hidden>Sale prices applied.</p>
+                <p class="helptext">You are charged once for the whole cart, in your preferred currency
+                    ({{ user.preferred_currency }}). Change it in <a href="{% url 'profile' %}">Settings</a>.</p>
+                <button type="button" class="button cart-summary__checkout" id="cart-checkout">Check out</button>
+            </aside>
+        </div>
+
+        <div class="panel cart-payment" id="cart-payment" hidden>
+            <h2>Payment</h2>
+            <div id="cart-card-element" class="stripe-payment-element"></div>
+            <div class="cart-payment__actions">
+                <button type="button" class="button" id="pay-now">Pay now</button>
+                <button type="button" class="button button--ghost" id="pay-cancel">Cancel</button>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://js.stripe.com/v3/"></script>
+<script src="{% static 'backend/js/cart.js' %}?v=7"></script>
+{% endblock %}

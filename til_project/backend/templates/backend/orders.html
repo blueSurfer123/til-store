@@ -1,0 +1,34 @@
+{% extends "backend/base.html" %}
+{% load static %}
+
+{% block title %}My orders | TIL Store{% endblock %}
+
+{% block content %}
+{% comment %} Purchase history and refund requests. orders.js loads the list from the
+   orders API and sends refund requests to /api/orders/<id>/refund/. {% endcomment %}
+<section class="orders-page" id="orders"
+         data-endpoint="{% url 'order-list' %}"
+         data-refund-url-template="{% url 'order-refund' pk=0 %}"
+         data-game-url-template="{% url 'game-detail' game_id=0 %}">
+    <p class="eyebrow">MY ORDERS</p>
+    <h1>Purchase history</h1>
+    <p class="helptext">Amounts are what you were charged, in the currency of the order.
+        A refunded game is removed from your library.</p>
+
+    <noscript><p class="form-message form-message--error">This page needs JavaScript enabled.</p></noscript>
+
+    <div aria-live="polite">
+        <p class="library-status" id="orders-status">Loading your orders…</p>
+        <div class="library-empty panel" id="orders-empty" hidden>
+            <h2>No orders yet</h2>
+            <p>Games you buy will be listed here, and you can request a refund from here too.</p>
+            <a class="button" href="{% url 'store-front' %}">Browse the store</a>
+        </div>
+        <ul class="orders-list" id="orders-list" hidden></ul>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'backend/js/orders.js' %}"></script>
+{% endblock %}

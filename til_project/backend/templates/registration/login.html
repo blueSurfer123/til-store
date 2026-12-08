@@ -1,0 +1,25 @@
+{% extends "backend/base.html" %}
+
+{% block title %}Sign in | TIL Store{% endblock %}
+
+{% block content %}
+<section class="auth-card">
+    <h1>Sign in</h1>
+    {% include "registration/_form_message.html" %}
+    {% comment %} method/action keep a working non-JS fallback (LoginView); auth.js
+       intercepts submit and uses data-endpoint instead. {% endcomment %}
+    <form id="login-form" method="post" action="{% url 'login' %}" data-endpoint="{% url 'api-login' %}">
+        {% csrf_token %}
+        <label for="id_username">Username</label>
+        <input type="text" id="id_username" name="username" value="{{ form.username.value|default_if_none:'' }}" required autocomplete="username">
+
+        <label for="id_password">Password</label>
+        <input type="password" id="id_password" name="password" required autocomplete="current-password">
+
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        <button type="submit">Sign in</button>
+    </form>
+    <p><a href="{% url 'password-reset' %}">Forgot your password?</a></p>
+    <p>New here? <a href="{% url 'register' %}">Create an account</a>.</p>
+</section>
+{% endblock %}

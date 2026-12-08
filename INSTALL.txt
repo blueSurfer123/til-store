@@ -1,0 +1,146 @@
+===========================================================================
+ TIL Project - Local Setup (PostgreSQL)
+ Everyone runs this once to get the project running on their machine.
+ Database: PostgreSQL 16   |   DB name: til_db   |   DB user: til_user
+===========================================================================
+
+The database name, user, and password below are the SAME for everyone, so
+settings.py is shared unchanged. These are LOCAL DEV credentials only - not
+used in production (AWS deployment reads credentials from env vars later).
+
+  DB NAME:  til_db
+  DB USER:  til_user
+  PASSWORD: til_dev_password
+
+
+---------------------------------------------------------------------------
+ 0. GET THE CODE
+---------------------------------------------------------------------------
+  git clone https://github.com/blueSurfer123/til-store.git
+  cd til-store
+  # "repository root" below means this til-store/ folder.
+
+
+---------------------------------------------------------------------------
+ 1. INSTALL POSTGRESQL
+---------------------------------------------------------------------------
+
+--- macOS (Homebrew) ---
+  brew install postgresql@16
+  brew services start postgresql@16
+
+  # postgresql@16 is "keg-only", so add psql to your PATH:
+  echo 'export PATH="/opt/homebrew/opt/postgresql@16/bin:$PATH"' >> ~/.zshrc
+  source ~/.zshrc
+
+  # verify:
+  psql --version
+
+--- Windows ---
+  1. Download the installer from:
+       https://www.postgresql.org/download/windows/  (EDB installer, PG 16)
+  2. Run it. When prompted:
+       - set a password for the 'postgres' superuser (remember it)
+       - keep the default port 5432
+       - include "pgAdmin" and "Command Line Tools"
+  3. After install, open "SQL Shell (psql)" from the Start menu to run the
+     commands in step 2 below (log in as the 'postgres' user first).
+
+
+---------------------------------------------------------------------------
+ 2. CREATE THE DATABASE AND USER
+---------------------------------------------------------------------------
+
+--- macOS ---  (your Mac username is the postgres superuser, no password)
+  psql postgres -c "CREATE DATABASE til_db;"
+  psql postgres -c "CREATE USER til_user WITH PASSWORD 'til_dev_password';"
+  psql postgres -c "ALTER ROLE til_user SET client_encoding TO 'utf8';"
+  psql postgres -c "ALTER ROLE til_user SET default_transaction_isolation TO 'read committed';"
+  psql postgres -c "ALTER ROLE til_user SET timezone TO 'UTC';"
+  psql postgres -c "GRANT ALL PRIVILEGES ON DATABASE til_db TO til_user;"
+  psql postgres -c "ALTER DATABASE til_db OWNER TO til_user;"
+
+--- Windows ---  (in "SQL Shell (psql)", logged in as postgres)
+  CREATE DATABASE til_db;
+  CREATE USER til_user WITH PASSWORD 'til_dev_password';
+  ALTER ROLE til_user SET client_encoding TO 'utf8';
+  ALTER ROLE til_user SET default_transaction_isolation TO 'read committed';
+  ALTER ROLE til_user SET timezone TO 'UTC';
+  GRANT ALL PRIVILEGES ON DATABASE til_db TO til_user;
+  ALTER DATABASE til_db OWNER TO til_user;
+
+
+---------------------------------------------------------------------------
+ 3. PYTHON ENVIRONMENT + DRIVER
+---------------------------------------------------------------------------
+  # Python 3.10 or newer is required by Django 5.2.
+  # from the repository root:
+  python -m venv .venv
+
+  # activate it:
+  #   macOS:    source .venv/bin/activate
+  #   Windows:  .venv\Scripts\activate
+
+  pip install -r til_project/requirements.txt
+
+  # environment file (required: DEBUG is off and the app will not start
+  # without a secret key unless .env provides them)
+  cp .env.example .env
+  cd til_project
+  # (requirements.txt includes: psycopg[binary] - the Postgres driver.
+  #  No build tools needed; it installs prebuilt.)
+
+
+---------------------------------------------------------------------------
+ 4. DJANGO SETTINGS (already in settings.py - shown here for reference)
+---------------------------------------------------------------------------
+  Credentials are read from environment variables, with the local-dev values
+  as defaults - so locally you set nothing, and on the AWS server you just set
+  the env vars (no code change at deploy time). Needs "import os" at the top.
+
+  import os
+
+  DATABASES = {
+      'default': {
+          'ENGINE': 'django.db.backends.postgresql',
+          'NAME': os.environ.get('DB_NAME', 'til_db'),
+          'USER': os.environ.get('DB_USER', 'til_user'),
+          'PASSWORD': os.environ.get('DB_PASSWORD', 'til_dev_password'),
+          'HOST': os.environ.get('DB_HOST', '127.0.0.1'),
+          'PORT': os.environ.get('DB_PORT', '5432'),
+      }
+  }
+
+
+---------------------------------------------------------------------------
+ 5. BUILD THE TABLES AND RUN
+---------------------------------------------------------------------------
+  python manage.py migrate
+  python manage.py createsuperuser      # make your admin login
+  python manage.py runserver
+
+  # open http://127.0.0.1:8000/admin/  and log in - you should see all models.
+
+
+---------------------------------------------------------------------------
+ TROUBLESHOOTING
+---------------------------------------------------------------------------
+- "could not connect to server" / nothing on 5432:
+    the Postgres service isn't running.
+    macOS:   brew services start postgresql@16
+    Windows: check "services.msc" -> postgresql-x64-16 is Running
+
+- "DJANGO_SECRET_KEY is not set":
+    you have no .env file. From the repository root: cp .env.example .env
+
+- "role til_user does not exist" or "database til_db does not exist":
+    you skipped or mistyped step 2. Re-run those SQL commands.
+
+- "permission denied for schema public" during migrate (PG 15+):
+    make sure you ran:  ALTER DATABASE til_db OWNER TO til_user;
+
+- verify the tables exist after migrate:
+    psql til_db -U til_user -h 127.0.0.1 -c "\dt"
+    (password: til_dev_password)
+
+- psql not found (macOS): you skipped the PATH line in step 1. Re-run it.

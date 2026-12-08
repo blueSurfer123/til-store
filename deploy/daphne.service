@@ -1,0 +1,22 @@
+# Daphne serves the live notification WebSocket (/ws/) in production; uWSGI serves
+# everything else. Install with:
+#   sudo cp deploy/daphne.service /etc/systemd/system/daphne.service
+#   sudo systemctl daemon-reload && sudo systemctl enable --now daphne
+# Paths match the server layout: project in /srv/til-store, virtualenv in /srv/til-store/.venv.
+# User must be the account that owns /srv/til-store and can read its .env (mode 600).
+# Settings (including REDIS_URL) come from the .env in the repo root, like uWSGI.
+
+[Unit]
+Description=TIL Store WebSockets (Daphne)
+After=network.target redis-server.service
+Requires=redis-server.service
+
+[Service]
+User=ubuntu
+WorkingDirectory=/srv/til-store/til_project
+ExecStart=/srv/til-store/.venv/bin/daphne -b 127.0.0.1 -p 8001 til_project.asgi:application
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

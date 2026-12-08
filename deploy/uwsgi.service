@@ -1,0 +1,24 @@
+# Runs Django under uWSGI and starts it on boot. Install with:
+#   sudo cp deploy/uwsgi.service /etc/systemd/system/uwsgi.service
+#   sudo systemctl daemon-reload && sudo systemctl enable --now uwsgi
+# User must be the account that owns /srv/til-store and can read its .env (mode 600).
+# Group www-data lets nginx use the socket in /run/uwsgi.
+
+[Unit]
+Description=TIL Store Django app (uWSGI)
+After=network.target postgresql.service redis-server.service
+Wants=postgresql.service redis-server.service
+
+[Service]
+User=ubuntu
+Group=www-data
+RuntimeDirectory=uwsgi
+ExecStart=/srv/til-store/.venv/bin/uwsgi --ini /srv/til-store/deploy/uwsgi.ini
+Restart=always
+RestartSec=3
+KillSignal=SIGQUIT
+Type=notify
+NotifyAccess=all
+
+[Install]
+WantedBy=multi-user.target

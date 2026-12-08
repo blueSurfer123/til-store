@@ -1,0 +1,7 @@
+{% comment %} Shared feedback box for the auth forms. auth.js fills it for AJAX errors;
+   when JS is unavailable and the form posts normally, Django's form errors
+   are rendered here instead so the fallback never fails silently. {% endcomment %}
+<div class="form-message{% if form.errors %} form-message--error{% endif %}" id="form-message" role="alert"{% if not form.errors %} hidden{% endif %}>
+    {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+    {% for field in form %}{% for error in field.errors %}<p>{{ field.label }}: {{ error }}</p>{% endfor %}{% endfor %}
+</div>

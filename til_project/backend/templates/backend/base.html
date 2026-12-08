@@ -1,0 +1,79 @@
+{% load static admin_panel_tags %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}TIL Store{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'backend/css/site.css' %}?v=28">
+    {% if user.is_authenticated %}<link rel="stylesheet" href="{% static 'backend/css/notifications.css' %}?v=1">{% endif %}
+    {% block extra_css %}{% endblock %}
+</head>
+<body data-preferred-currency="{% if user.is_authenticated %}{{ user.preferred_currency }}{% endif %}">
+    {% comment %} Renders a hidden csrfmiddlewaretoken input we don't use, but calling the
+       tag is what makes Django set the csrftoken cookie on every page load -
+       api.js reads that cookie for AJAX requests, on pages with no <form>. {% endcomment %}
+    {% csrf_token %}
+    <header class="site-header">
+        <a class="brand" href="{% url 'home' %}">TIL Store</a>
+        <nav aria-label="Primary navigation">
+            <a href="{% url 'store-front' %}">Store</a>
+            <label class="currency-label">
+                <span class="visually-hidden">Display prices in</span>
+                <select id="currency-picker" data-endpoint="{% url 'api-currency-rates' %}"{% if user.is_authenticated %}
+                        data-profile-endpoint="{% url 'api-profile' %}"{% endif %}>
+                    <option value="AUD">AUD</option>
+                </select>
+            </label>
+            {% if user.is_authenticated %}
+                {% if user.role == 'gamer' %}<a href="{% url 'library' %}">My library</a>
+                <a href="{% url 'orders' %}">My orders</a>
+                <a href="{% url 'cart' %}">Cart</a>{% endif %}
+                {% if user.role == 'developer' %}<a href="{% url 'developer-games' %}">Manage games</a>{% endif %}
+                {% if user|is_admin %}<a href="{% url 'admin-panel' %}">Admin panel</a>{% endif %}
+                {% comment %} Live notifications: notifications.js connects to ws/notifications/
+                   (backend/consumers.py) and fills this in. {% endcomment %}
+                <div class="notif" id="notifications" data-socket-path="/ws/notifications/">
+                    <button type="button" class="notif__button" id="notif-button"
+                            aria-haspopup="true" aria-expanded="false" aria-controls="notif-panel">
+                        <svg class="notif__icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+                            <path fill="currentColor" d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Zm7-6V11a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2Z"/>
+                        </svg>
+                        <span class="visually-hidden" id="notif-label">Notifications</span>
+                        <span class="notif__count" id="notif-count" hidden></span>
+                    </button>
+                    <div class="notif__panel" id="notif-panel" role="region" aria-labelledby="notif-heading" hidden>
+                        <div class="notif__header">
+                            <h2 id="notif-heading">Notifications</h2>
+                            <button type="button" class="link-button" id="notif-mark-all" disabled>Mark all as read</button>
+                        </div>
+                        <p class="notif__status" id="notif-status">Connecting…</p>
+                        <ul class="notif__list" id="notif-list"></ul>
+                    </div>
+                    <div class="notif__toasts" id="notif-toasts" aria-live="polite"></div>
+                </div>
+                <a class="account" id="nav-display-name" href="{% url 'profile' %}" title="Settings">{{ user.display_name }}</a>
+                <form id="logout-form" method="post" action="{% url 'logout' %}"
+                      data-endpoint="{% url 'api-logout' %}" data-me-endpoint="{% url 'api-me' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="link-button">Sign out</button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}">Sign in</a>
+                <a href="{% url 'register' %}">Register</a>
+            {% endif %}
+        </nav>
+    </header>
+    <main class="page-shell{% if request.resolver_match.url_name == 'store-front' %} store-shell{% elif request.resolver_match.url_name == 'game-detail' %} game-detail-shell{% endif %}">
+        <div class="form-message" id="site-message" role="alert" hidden></div>
+        {% block content %}{% endblock %}
+    </main>
+    <script src="{% static 'backend/js/api.js' %}?v=2"></script>
+    {% comment %} auth.js also wires the Sign out button in the header, so it is
+       loaded on every page. Each handler checks its element exists first. {% endcomment %}
+    <script src="{% static 'backend/js/auth.js' %}"></script>
+    <script src="{% static 'backend/js/currency.js' %}?v=3"></script>
+    {% if user.is_authenticated %}<script src="{% static 'backend/js/notifications.js' %}?v=2"></script>{% endif %}
+    {% block scripts %}{% endblock %}
+</body>
+</html>

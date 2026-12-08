@@ -1,0 +1,54 @@
+/* Admin panel. Shared pieces (.button, .badge, .games-table, .form-message) come from site.css. */
+
+.admin-intro { margin: 0; color: #cbd5e1; max-width: 40rem; line-height: 1.6; }
+
+/* Tabs */
+.admin-tabs { display: flex; gap: .25rem; margin-top: 2.5rem; border-bottom: 1px solid #334155; overflow-x: auto; }
+.admin-tab { display: inline-flex; gap: .5rem; align-items: center; padding: .75rem 1rem; border: 0; border-bottom: 2px solid transparent; background: none; color: #94a3b8; font: inherit; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.admin-tab:hover { color: #e2e8f0; }
+.admin-tab[aria-selected="true"] { border-bottom-color: #818cf8; color: #fff; }
+.admin-tab:focus-visible { outline: 2px solid #a5b4fc; outline-offset: -2px; }
+.admin-count { min-width: 1.75rem; padding: .1rem .5rem; border-radius: 999px; background: #1e293b; color: #cbd5e1; font-size: .8rem; text-align: center; font-variant-numeric: tabular-nums; }
+.admin-tab[aria-selected="true"] .admin-count { background: rgba(99, 102, 241, .25); color: #e0e7ff; }
+.admin-tab .admin-count.admin-count--alert { background: rgba(251, 191, 36, .18); color: #fcd34d; }
+
+/* Sections */
+.admin-section { padding-top: 1.5rem; }
+.admin-toolbar { display: flex; gap: .75rem; align-items: center; margin-bottom: 1rem; }
+.admin-toolbar label { color: #94a3b8; font-weight: 700; }
+.admin-input { min-width: 16rem; padding: .55rem .75rem; border: 1px solid #475569; border-radius: .5rem; background: #111827; color: #fff; font: inherit; }
+.admin-input:focus-visible { outline: 2px solid #a5b4fc; outline-offset: 1px; }
+.admin-section table { margin-top: .5rem; }
+.admin-secondary { display: block; color: #94a3b8; font-size: .85rem; }
+.admin-log-reason { color: #cbd5e1; font-size: .9rem; }
+.admin-locked { color: #94a3b8; font-size: .85rem; text-align: right; }
+
+.badge--pending { background: rgba(251, 191, 36, .15); color: #fcd34d; }
+.badge--danger { background: rgba(248, 113, 113, .14); color: #fca5a5; }
+.badge--role { margin-left: .35rem; background: rgba(99, 102, 241, .2); color: #c7d2fe; }
+
+/* Briefly highlight a row after it changes */
+@keyframes admin-row-updated { from { background: rgba(99, 102, 241, .22); } to { background: transparent; } }
+.admin-row--updated td { animation: admin-row-updated 1.4s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+    .admin-row--updated td { animation: none; }
+}
+
+/* Confirmation dialog */
+.admin-dialog { width: min(32rem, 92vw); padding: 1.75rem; border: 1px solid #334155; border-radius: 1rem; background: #0f172a; color: #eef2ff; }
+.admin-dialog::backdrop { background: rgba(2, 6, 23, .7); }
+.admin-dialog h2 { margin: 0 0 .5rem; font-size: 1.35rem; }
+.admin-dialog__body { margin: 0 0 1.25rem; color: #cbd5e1; line-height: 1.6; }
+.admin-dialog label { display: block; margin-bottom: .35rem; font-weight: 700; }
+.admin-dialog textarea { width: 100%; padding: .75rem; border: 1px solid #475569; border-radius: .5rem; background: #111827; color: #fff; font: inherit; resize: vertical; }
+.admin-dialog .form-message { margin-bottom: 1rem; }
+.button--confirm-danger { background: #dc2626; }
+.button--confirm-danger:hover { background: #b91c1c; }
+
+.admin-sale { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; padding: 1rem 1.25rem; border: 1px solid #334155; border-radius: .75rem; background: #111827; }
+.admin-sale--live { border-color: rgba(74, 222, 128, .5); background: rgba(74, 222, 128, .08); }
+.admin-sale__status h2 { margin: 0 0 .25rem; font-size: 1.1rem; }
+.admin-sale__status p { margin: 0; }
+.admin-sale__form { display: flex; flex-wrap: wrap; gap: .5rem .75rem; align-items: center; }
+.admin-sale__form label { color: #94a3b8; font-weight: 700; }
+.admin-input--short { min-width: 0; width: 5rem; }

@@ -1,0 +1,75 @@
+{% extends "backend/base.html" %}
+{% load static %}
+
+{% block title %}Game Store{% endblock %}
+
+{% block content %}
+<div class="store-page">
+    <div class="form-message form-message--error" id="store-error" role="alert" hidden></div>
+    <section class="store-intro" aria-labelledby="store-title">
+        <h1 class="store-title" id="store-title">Game Store</h1>
+        <p class="store-count"><span data-store-count>Loading games…</span></p>
+
+        <div class="category-button-row" id="category-filters" role="group" aria-label="Filter games by category">
+            <button class="category-button" type="button" data-category="all" aria-pressed="true">
+                <span class="category-button-icon" aria-hidden="true">🎮</span>
+                <span>All games</span>
+            </button>
+        </div>
+    </section>
+
+    <div data-games-endpoint="{% url 'game-list' %}"
+         data-game-detail-template="{% url 'game-detail' game_id=0 %}">
+        <section class="store-spotlight" data-categories="" aria-label="Featured game" hidden>
+                <div class="spotlight-copy">
+                    <p class="eyebrow">In the spotlight</p>
+                    <h2 data-spotlight-title></h2>
+                    <p data-spotlight-description></p>
+                    <a class="store-cta" href="#all-games">
+                        Explore the collection
+                        <svg class="store-cta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M5 12h14"></path>
+                            <path d="m12 5 7 7-7 7"></path>
+                        </svg>
+                    </a>
+                </div>
+                <div class="spotlight-art">
+                    <img data-spotlight-image alt="">
+                    <div class="cover-placeholder" aria-hidden="true" hidden></div>
+                </div>
+            </section>
+
+        <section class="game-shelf recent-shelf" aria-labelledby="recent-title" hidden>
+            <div class="shelf-heading">
+                <div>
+                    <p class="eyebrow">Just landed</p>
+                    <h2 id="recent-title">New arrivals</h2>
+                </div>
+                <a href="#all-games" class="text-link">View the full collection <span aria-hidden="true">&#8594;</span></a>
+            </div>
+            <div class="game-grid game-grid--recent" data-recent-grid></div>
+        </section>
+
+        <section class="game-shelf all-games-shelf" id="all-games" aria-labelledby="all-games-title" hidden>
+            <div class="shelf-heading">
+                <div>
+                    <p class="eyebrow">Choose your next adventure</p>
+                    <h2 id="all-games-title">The full collection</h2>
+                </div>
+                <span class="collection-count" data-collection-count></span>
+            </div>
+            <div class="game-grid" id="all-game-grid"></div>
+            <p class="store-empty" id="store-empty" hidden>No games in this category yet.</p>
+        </section>
+        <section class="store-empty store-empty--initial" data-store-no-games hidden>
+            <span aria-hidden="true">✦</span>
+            <h2>The next adventure is on its way</h2>
+            <p>Check back soon for new games</p>
+        </section>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{% static 'backend/js/game_store.js' %}?v=9"></script>
+{% endblock %}

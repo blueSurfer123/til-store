@@ -1,0 +1,27 @@
+<article class="game-card" data-categories="{% for category in game.categories.all %}{{ category.pk }}{% if not forloop.last %},{% endif %}{% endfor %}">
+    <a class="game-card-link" href="{% url 'game-detail' game_id=game.pk %}" aria-label="View {{ game.title }}">
+        <div class="game-card-art">
+            {% if game.cover_image %}
+                <img src="{{ game.cover_image.url }}" alt="{{ game.title }} cover art" loading="lazy">
+                <div class="cover-placeholder" aria-hidden="true" hidden>{{ game.title|first|upper }}</div>
+            {% else %}
+                <div class="cover-placeholder" aria-hidden="true">{{ game.title|first|upper }}</div>
+            {% endif %}
+            <span class="game-price">{% if game.price == 0 %}Free{% else %}{{ game.price }} AUD{% endif %}</span>
+        </div>
+        <div class="game-card-copy">
+            <h3>{{ game.title }}</h3>
+            <p>{{ game.description|truncatewords:18 }}</p>
+            {% with game_categories=game.categories.all %}
+                {% if game_categories %}
+                    <ul class="game-tags" aria-label="Categories">
+                        {% for category in game_categories|slice:":2" %}
+                            <li>{{ category.name }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            {% endwith %}
+            <span class="game-card-prompt" aria-hidden="true">View game <span>→</span></span>
+        </div>
+    </a>
+</article>

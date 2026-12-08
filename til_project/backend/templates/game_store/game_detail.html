@@ -1,0 +1,55 @@
+{% extends "backend/base.html" %}
+{% load static %}
+
+{% block title %}Game details | Game Store{% endblock %}
+
+{% block content %}
+<div class="game-detail-page">
+    <a class="game-detail-back" href="{% url 'store-front' %}">&larr; Back to the store</a>
+    <p data-detail-error role="alert" hidden></p>
+    <article class="game-detail-card" data-game-detail
+             data-game-id="{{ game_id }}"
+             data-game-endpoint="{% url 'game-list' %}"
+             hidden>
+        <div class="game-detail-art">
+            <img data-detail-image alt="">
+            <div class="cover-placeholder" aria-hidden="true" hidden></div>
+        </div>
+        <div class="game-detail-copy">
+            <h1 data-detail-title></h1>
+            <p class="game-detail-price" data-price="0"></p>
+            <p class="game-detail-description" data-detail-description></p>
+            <ul class="game-detail-tags" aria-label="Categories" data-detail-categories></ul>
+            <div class="game-detail-actions" data-game-actions
+                 data-authenticated="{{ user.is_authenticated|yesno:'true,false' }}"
+                 data-register-url="{% url 'register' %}"
+                 data-cart-endpoint="{% url 'cart-item-list' %}"
+                 data-cart-url="{% url 'cart' %}"
+                 data-orders-endpoint="{% url 'order-list' %}"
+                 data-order-intent-template="{% url 'order-create-payment-intent' pk=0 %}"
+                 data-order-pay-template="{% url 'order-pay' pk=0 %}"
+                 data-stripe-key="{{ stripe_publishable_key }}"
+                 data-login-url="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">
+                <button class="game-detail-action game-detail-action--secondary" type="button" data-game-action="cart">Add to cart</button>
+                <button class="game-detail-action" type="button" data-game-action="buy">Buy now</button>
+            </div>
+            <p class="game-detail-demo-note">Card payments are completed securely through Stripe checkout.</p>
+            <p class="game-detail-status" data-game-status role="status" aria-live="polite"></p>
+
+            <div class="game-detail-payment panel" data-buy-payment hidden>
+                <h2>Payment</h2>
+                <div data-buy-card class="stripe-payment-element"></div>
+                <div class="game-detail-payment__actions">
+                    <button class="game-detail-action" type="button" data-buy-pay>Pay now</button>
+                    <button class="game-detail-action game-detail-action--secondary" type="button" data-buy-cancel>Cancel</button>
+                </div>
+            </div>
+        </div>
+    </article>
+</div>
+{% endblock %}
+
+{% block scripts %}
+    <script src="https://js.stripe.com/v3/"></script>
+    <script src="{% static 'backend/js/game_details.js' %}?v=10"></script>
+{% endblock %}

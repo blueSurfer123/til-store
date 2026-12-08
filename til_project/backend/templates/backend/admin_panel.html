@@ -1,0 +1,160 @@
+{% extends "backend/base.html" %}
+{% load static %}
+
+{% block title %}Admin panel | TIL Store{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'backend/css/admin_panel.css' %}?v=2">
+{% endblock %}
+
+{% block content %}
+<section class="admin-page" id="admin-panel"
+         data-summary-endpoint="{% url 'api-admin-summary' %}"
+         data-refunds-endpoint="{% url 'api-admin-refunds' %}"
+         data-games-endpoint="{% url 'api-admin-games' %}"
+         data-users-endpoint="{% url 'api-admin-users' %}"
+         data-activity-endpoint="{% url 'api-admin-activity' %}">
+    <div class="dev-page__header">
+        <div>
+            <p class="eyebrow">ADMIN</p>
+            <h1>Admin panel</h1>
+            <p class="admin-intro">Review refund requests, take down listings that break the rules, and suspend accounts.</p>
+        </div>
+    </div>
+
+    <noscript><p class="form-message form-message--error">This page needs JavaScript enabled.</p></noscript>
+
+    <section class="admin-sale" id="admin-sale" aria-labelledby="admin-sale-title"
+             data-current-endpoint="{% url 'api-current-sale' %}"
+             data-start-endpoint="{% url 'api-start-sale' %}"
+             data-end-endpoint="{% url 'api-end-sale' %}">
+        <div class="admin-sale__status">
+            <h2 id="admin-sale-title">Flash sale</h2>
+            <p class="admin-secondary" id="admin-sale-state" aria-live="polite">Checking for a running sale…</p>
+        </div>
+        <form class="admin-sale__form" id="admin-sale-form" novalidate>
+            <label for="sale-name">Name</label>
+            <input type="text" id="sale-name" class="admin-input" value="Flash Sale" maxlength="100" required>
+            <label for="sale-percent">Discount (%)</label>
+            <input type="number" id="sale-percent" class="admin-input admin-input--short" value="30" min="1" max="95" step="1" required>
+            <button type="submit" class="button" id="sale-start">Start sale</button>
+            <button type="button" class="button button--danger" id="sale-end" hidden>End sale</button>
+        </form>
+    </section>
+
+    <div class="admin-tabs" role="tablist" aria-label="Admin panel sections">
+        <button type="button" class="admin-tab" role="tab" id="tab-refunds" aria-controls="panel-refunds" aria-selected="true" data-tab="refunds">
+            Refund requests <span class="admin-count" data-count="pending_refunds">–</span>
+        </button>
+        <button type="button" class="admin-tab" role="tab" id="tab-games" aria-controls="panel-games" aria-selected="false" tabindex="-1" data-tab="games">
+            Games <span class="admin-count" data-count="published_games">–</span>
+        </button>
+        <button type="button" class="admin-tab" role="tab" id="tab-users" aria-controls="panel-users" aria-selected="false" tabindex="-1" data-tab="users">
+            Users <span class="admin-count" data-count="active_users">–</span>
+        </button>
+        <button type="button" class="admin-tab" role="tab" id="tab-activity" aria-controls="panel-activity" aria-selected="false" tabindex="-1" data-tab="activity">
+            Activity log
+        </button>
+    </div>
+
+    <section class="admin-section" role="tabpanel" id="panel-refunds" aria-labelledby="tab-refunds">
+        <div class="admin-toolbar">
+            <label for="refund-status-filter">Show</label>
+            <select id="refund-status-filter" class="admin-input">
+                <option value="requested">Waiting for review</option>
+                <option value="completed">Refunded</option>
+                <option value="rejected">Rejected</option>
+                <option value="all">All requests</option>
+            </select>
+        </div>
+        <p class="dev-list__status" data-status aria-live="polite">Loading refund requests…</p>
+        <table class="games-table" hidden>
+            <thead>
+                <tr>
+                    <th scope="col">Request</th>
+                    <th scope="col">Gamer</th>
+                    <th scope="col">Game</th>
+                    <th scope="col">Amount</th>
+                    <th scope="col">Status</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </section>
+
+    <section class="admin-section" role="tabpanel" id="panel-games" aria-labelledby="tab-games" hidden>
+        <div class="admin-toolbar">
+            <label for="game-search">Search</label>
+            <input type="search" id="game-search" class="admin-input" placeholder="Title or developer" autocomplete="off">
+        </div>
+        <p class="dev-list__status" data-status aria-live="polite"></p>
+        <table class="games-table" hidden>
+            <thead>
+                <tr>
+                    <th scope="col">Game</th>
+                    <th scope="col">Developer</th>
+                    <th scope="col">Price</th>
+                    <th scope="col">Status</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </section>
+
+    <section class="admin-section" role="tabpanel" id="panel-users" aria-labelledby="tab-users" hidden>
+        <div class="admin-toolbar">
+            <label for="user-search">Search</label>
+            <input type="search" id="user-search" class="admin-input" placeholder="Name, username or email" autocomplete="off">
+        </div>
+        <p class="dev-list__status" data-status aria-live="polite"></p>
+        <table class="games-table" hidden>
+            <thead>
+                <tr>
+                    <th scope="col">Account</th>
+                    <th scope="col">Email</th>
+                    <th scope="col">Role</th>
+                    <th scope="col">Status</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </section>
+
+    <section class="admin-section" role="tabpanel" id="panel-activity" aria-labelledby="tab-activity" hidden>
+        <p class="dev-list__status" data-status aria-live="polite"></p>
+        <table class="games-table" hidden>
+            <thead>
+                <tr>
+                    <th scope="col">When</th>
+                    <th scope="col">Admin</th>
+                    <th scope="col">Action</th>
+                    <th scope="col">Target</th>
+                    <th scope="col">Reason</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </section>
+
+    <dialog class="admin-dialog" id="admin-dialog" aria-labelledby="admin-dialog-title">
+        <form id="admin-dialog-form" novalidate>
+            <h2 id="admin-dialog-title"></h2>
+            <p class="admin-dialog__body" id="admin-dialog-body"></p>
+            <div class="form-message" id="admin-dialog-message" role="alert" hidden></div>
+            <label for="admin-reason">Reason <span class="helptext" id="admin-reason-hint">(optional, saved in the activity log)</span></label>
+            <textarea id="admin-reason" name="reason" rows="3" maxlength="500"></textarea>
+            <div class="form-actions">
+                <button type="submit" class="button" id="admin-dialog-confirm">Confirm</button>
+                <button type="button" class="button button--ghost" id="admin-dialog-cancel">Cancel</button>
+            </div>
+        </form>
+    </dialog>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'backend/js/admin_panel.js' %}?v=4"></script>
+{% endblock %}

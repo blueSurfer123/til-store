@@ -1,0 +1,21 @@
+{% extends "backend/base.html" %}
+
+{% block title %}Verify sign in | TIL Store{% endblock %}
+
+{% block content %}
+<section class="auth-card">
+    <h1>Check your email</h1>
+    <p>Enter the six-digit verification code we sent to your account email. The code expires in {{ otp_minutes }} minutes.</p>
+    {% include "registration/_form_message.html" %}
+    <form id="verify-login-form" method="post" action="{% url 'verify-login' %}"
+          data-endpoint="{% url 'api-verify-login' %}"
+          data-challenge-id="{{ challenge_id }}">
+        {% csrf_token %}
+        <label for="id_code">Verification code</label>
+        <input type="text" id="id_code" name="code" required minlength="6" maxlength="6"
+               inputmode="numeric" pattern="[0-9]{6}" autocomplete="one-time-code">
+        <button type="submit">Verify and sign in</button>
+    </form>
+    <p><a href="{% url 'login' %}">Start sign-in again</a></p>
+</section>
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends "backend/base.html" %}
+{% load static %}
+
+{% block title %}TIL Store | Find your next favourite{% endblock %}
+
+{% block content %}
+<div class="home-page">
+    <section class="home-hero" aria-labelledby="home-title">
+        <img class="home-hero__image"
+             src="{% static 'backend/images/home-wallpaper.jpg' %}?v=1"
+             alt=""
+             fetchpriority="high">
+        <div class="home-hero__content">
+            <!-- <p class="home-eyebrow"><span aria-hidden="true">✦</span> A home for games with heart</p> -->
+            <h1 id="home-title">Play something<br><span>unforgettable.</span></h1>
+            <p class="home-hero__lede">Discover inventive indie games, educational games and Australian games and find your next world to get lost in.</p>
+            <div class="home-actions">
+                <a class="home-button home-button--primary" href="{% url 'store-front' %}">Explore the store <span aria-hidden="true">→</span></a>
+                {% if user.is_authenticated and user.role == 'gamer' %}
+                    <a class="home-button home-button--secondary" href="{% url 'library' %}">Go to my library</a>
+                {% elif user.is_authenticated and user.role == 'developer' %}
+                    <a class="home-button home-button--secondary" href="{% url 'developer-games' %}">Manage my games</a>
+                {% else %}
+                    <a class="home-button home-button--secondary" href="{% url 'register' %}">Get started</a>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <section class="home-mission" id="our-mission" aria-labelledby="mission-title">
+        <div class="home-section-label" id="mission-title"><span>01</span> Our mission</div>
+        <div class="home-mission__copy">
+            <p>Our game store exists to bring curious players and independent game developers together. We created this game distribution platform to help players discover indie games, Australian games, and educational games that might otherwise go unnoticed on mainstream game distribution platforms.</p>
+            <a class="home-text-link" href="{% url 'store-front' %}">Find your next game <span aria-hidden="true">↗</span></a>
+        </div>
+    </section>
+
+    <section class="home-difference" aria-labelledby="difference-title">
+        <div class="home-section-label" id="difference-title"><span>02</span> A different kind of game store</div>
+        <div class="home-difference__heading">
+        </div>
+        <div class="home-feature-grid">
+            <article class="home-feature">
+                <span class="home-feature__icon" aria-hidden="true"></span>
+                <h3>Explore beyond the usual</h3>
+                <p>Browse by genre and uncover fresh ideas, unexpected worlds, and games you might not find elsewhere.</p>
+            </article>
+            <article class="home-feature">
+                <span class="home-feature__icon" aria-hidden="true"></span>
+                <h3>Independent at heart</h3>
+                <p>Meet games from independent developers and niche markets, including indie games, educational games, and Australian games, and give distinctive voices a chance to reach new players.</p>
+            </article>
+            <article class="home-feature">
+                <span class="home-feature__icon" aria-hidden="true"></span>
+                <h3>Your games, together</h3>
+                <p>Keep the games you’ve picked up close in your personal library, ready for your next play session.</p>
+            </article>
+        </div>
+    </section>
+
+    <section class="home-final-cta" aria-labelledby="home-cta-title">
+        <p class="home-eyebrow">Your next adventure starts here</p>
+        <h2 id="home-cta-title">Ready to press play?</h2>
+        <p>Take a look around. Your next favourite might be one click away.</p>
+        <a class="home-button home-button--primary" href="{% url 'store-front' %}">Get started <span aria-hidden="true">→</span></a>
+    </section>
+
+    {% if user.is_authenticated %}
+    <section class="panel home-welcome">
+        <h2>Welcome back, {{ user.display_name }}</h2>
+        <p>You are signed in as a {{ user.get_role_display|lower }}.</p>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

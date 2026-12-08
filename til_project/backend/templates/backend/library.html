@@ -1,0 +1,30 @@
+{% extends "backend/base.html" %}
+{% load static %}
+
+{% block title %}My library | TIL Store{% endblock %}
+
+{% block content %}
+{% comment %} The list is loaded through the API by library.js. Downloads are plain
+   links to the download endpoint, so the browser handles the file itself. {% endcomment %}
+<section class="library-page" id="library" data-endpoint="{% url 'api-library' %}">
+    <p class="eyebrow">MY LIBRARY</p>
+    <h1>Your games</h1>
+    <p class="library-count" id="library-count" hidden></p>
+
+    <noscript><p class="form-message form-message--error">This page needs JavaScript enabled.</p></noscript>
+
+    <div aria-live="polite">
+        <p class="library-status" id="library-status">Loading your games…</p>
+        <div class="library-empty panel" id="library-empty" hidden>
+            <h2>No games yet</h2>
+            <p>Games you buy will appear here, ready to download.</p>
+            <a class="button" href="{% url 'home' %}">Browse the store</a>
+        </div>
+        <ul class="library-grid" id="library-grid" hidden></ul>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'backend/js/library.js' %}"></script>
+{% endblock %}

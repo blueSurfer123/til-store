@@ -1,0 +1,66 @@
+{% extends "backend/base.html" %}
+{% load static %}
+
+{% block title %}Settings | TIL Store{% endblock %}
+
+{% block content %}
+{% comment %} Saved through PATCH /api/profile/ by profile.js (multipart, so the picture
+   can be uploaded in the same request). Without JavaScript the form does nothing,
+   so it says so in a <noscript>. {% endcomment %}
+<section class="profile-page">
+    <p class="eyebrow">MY PROFILE</p>
+    <h1>Settings</h1>
+
+    <noscript><p class="form-message form-message--error">This page needs JavaScript enabled.</p></noscript>
+
+    <section class="panel profile-panel">
+        <div class="form-message" id="profile-message" role="alert" hidden></div>
+        <form id="profile-form" class="dev-form" data-endpoint="{% url 'api-profile' %}" novalidate>
+            <dl class="profile-facts">
+                <div><dt>Username</dt><dd>{{ user.username }}</dd></div>
+                <div><dt>Email</dt><dd>{{ user.email }}</dd></div>
+                <div><dt>Account type</dt><dd>{{ user.get_role_display }}</dd></div>
+            </dl>
+
+            <label for="id_display_name">Display name</label>
+            <input type="text" id="id_display_name" name="display_name" required maxlength="50"
+                   value="{{ user.display_name }}">
+
+            <label for="id_profile_image">Profile picture</label>
+            <div class="profile-picture">
+                <img class="profile-picture__preview" id="profile-preview" alt=""{% if user.profile_image %} src="{{ user.profile_image.url }}"{% else %} hidden{% endif %}>
+                <span class="profile-picture__preview profile-picture__preview--empty" id="profile-preview-empty"
+                      aria-hidden="true"{% if user.profile_image %} hidden{% endif %}>{{ user.display_name|first|upper }}</span>
+                <div>
+                    <input type="file" id="id_profile_image" name="profile_image" accept="image/*">
+                    <p class="helptext">PNG, JPG or GIF, up to 5 MB.</p>
+                    <label class="checkbox" id="remove-image-label"{% if not user.profile_image %} hidden{% endif %}>
+                        <input type="checkbox" id="id_remove_profile_image" name="remove_profile_image">
+                        Remove current picture
+                    </label>
+                </div>
+            </div>
+
+            <label for="id_preferred_currency">Preferred currency</label>
+            <select id="id_preferred_currency" name="preferred_currency">
+                {% for code in currencies %}
+                    <option value="{{ code }}"{% if code == user.preferred_currency %} selected{% endif %}>{{ code }}</option>
+                {% endfor %}
+            </select>
+            <p class="helptext">Prices are shown in this currency, and new orders are charged in it.</p>
+            <p class="helptext" id="currency-fallback-note" hidden>
+                Exchange rates are unavailable right now, so prices are shown in AUD for the moment.
+                Your saved currency is unchanged.
+            </p>
+
+            <div class="form-actions">
+                <button type="submit" class="button">Save changes</button>
+            </div>
+        </form>
+    </section>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'backend/js/profile.js' %}"></script>
+{% endblock %}
